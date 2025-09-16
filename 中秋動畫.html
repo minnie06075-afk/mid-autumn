@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>中秋吉祥籤 - 手機版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            /* 手機優化 */
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* 星空背景 */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        /* 月亮 */
+        .moon {
+            position: fixed;
+            top: 20px;
+            right: 15px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            z-index: 2;
+            animation: moonGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes moonGlow {
+            0% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+            100% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            padding: 10px;
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin: 30px 0 20px 0;
+            padding: 0 10px;
+        }
+
+        .title {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            color: #ffd700;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .fortune-container {
+            width: calc(100% - 20px);
+            max-width: 350px;
+            margin: 15px 0;
+        }
+
+        .fortune-box {
+            background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,215,0,0.3);
+            border-radius: 20px;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.6s ease;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .fortune-box.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .welcome-text {
+            text-align: center;
+            margin: 20px 0;
+            padding: 0;
+        }
+
+        .welcome-message {
+            color: #ffd700;
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-shadow: 
+                2px 2px 4px rgba(0,0,0,0.8),
+                0 0 20px rgba(255,215,0,0.6),
+                0 0 40px rgba(255,215,0,0.3);
+            animation: gentleGlow 3s ease-in-out infinite alternate;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        @keyframes gentleGlow {
+            0% { 
+                text-shadow: 
+                    2px 2px 4px rgba(0,0,0,0.8),
+                    0 0 20px rgba(255,215,0,0.6),
+                    0 0 40px rgba(255,215,0,0.3);
+            }
+            100% { 
+                text-shadow: 
+                    2px 2px 4px rgba(0,0,0,0.8),
+                    0 0 30px rgba(255,215,0,0.8),
+                    0 0 60px rgba(255,215,0,0.5),
+                    0 0 80px rgba(255,215,0,0.2);
+            }
+        }
+
+        .fortune-level {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding: 8px 16px;
+            border-radius: 25px;
+            display: inline-block;
+        }
+
+        .level-上上籤 { background: linear-gradient(45deg, #ff6b6b, #ffd700); color: white; }
+        .level-上籤 { background: linear-gradient(45deg, #4ecdc4, #44a08d); color: white; }
+        .level-中上籤 { background: linear-gradient(45deg, #a8e6cf, #7fcdcd); color: #2c3e50; }
+        .level-中籤 { background: linear-gradient(45deg, #ffd3a5, #fd9853); color: white; }
+        .level-中下籤 { background: linear-gradient(45deg, #c3cfe2, #c3cfe2); color: #2c3e50; }
+
+        .fortune-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .fortune-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #ffffff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* 動畫容器樣式 - 手機優化 */
+        .animation-container {
+            text-align: center;
+            margin: 20px auto;
+            padding: 25px 20px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,215,0,0.3);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            width: 10cm;
+            height: 10cm;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .animation-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .animation-text {
+            color: #ffd700;
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            animation: sparkle 2s ease-in-out infinite alternate;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .animation-subtitle {
+            color: #ffffff;
+            font-size: 1rem;
+            opacity: 0.8;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        @keyframes sparkle {
+            0% { 
+                text-shadow: 
+                    1px 1px 2px rgba(0,0,0,0.5),
+                    0 0 10px rgba(255,215,0,0.5);
+            }
+            100% { 
+                text-shadow: 
+                    1px 1px 2px rgba(0,0,0,0.5),
+                    0 0 20px rgba(255,215,0,0.8),
+                    0 0 30px rgba(255,215,0,0.4);
+            }
+        }
+
+        .draw-button {
+            background: linear-gradient(45deg, #ffd700, #ff6b6b);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255,107,107,0.4);
+            transition: all 0.3s ease;
+            margin: 25px 0;
+            position: relative;
+            overflow: hidden;
+            min-height: 65px;
+            width: 90%;
+            max-width: 320px;
+            /* 手機觸控優化 */
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .draw-button:hover, .draw-button:active {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255,107,107,0.6);
+        }
+
+        .drawing-status {
+            background: linear-gradient(45deg, #ffd700, #ff6b6b);
+            color: white;
+            padding: 20px 30px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 50px;
+            margin: 20px 0;
+            animation: pulse 1s infinite;
+            text-align: center;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .fortune-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            padding: 20px;
+        }
+
+        .fortune-popup.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .fortune-paper {
+            background: linear-gradient(145deg, #f4f1e8 0%, #e8e0d0 100%);
+            width: 100%;
+            max-width: 350px;
+            padding: 30px 25px;
+            border-radius: 15px;
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.3);
+            text-align: center;
+            transform: scale(0.7) rotateY(90deg);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            border: 3px solid #d4af37;
+        }
+
+        .fortune-popup.show .fortune-paper {
+            transform: scale(1) rotateY(0deg);
+        }
+
+        .fortune-paper::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: linear-gradient(45deg, #d4af37, #ffd700, #d4af37);
+            border-radius: 18px;
+            z-index: -1;
+        }
+
+        .paper-fortune-level {
+            font-size: 1.6rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .paper-fortune-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #8B4513;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .paper-fortune-content {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .close-popup {
+            background: linear-gradient(45deg, #ff6b6b, #ffd700);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+            transition: all 0.3s ease;
+            margin: 8px 5px;
+            min-height: 48px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .close-popup:hover, .close-popup:active {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,107,107,0.6);
+        }
+
+        .reset-button {
+            background: rgba(255,255,255,0.1);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            min-height: 50px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .reset-button:hover, .reset-button:active {
+            background: #ffd700;
+            color: #1a1a2e;
+        }
+
+        .share-section {
+            width: calc(100% - 20px);
+            max-width: 350px;
+            margin: 25px 0;
+            padding: 25px 20px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,215,0,0.3);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .share-title {
+            color: #ffd700;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .share-subtitle {
+            color: #ffffff;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .share-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .share-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            min-height: 55px;
+            /* 手機觸控優化 */
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .share-btn:hover, .share-btn:active {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .line-btn {
+            background: linear-gradient(45deg, #00C300, #00B300);
+            color: white;
+        }
+
+        .whatsapp-btn {
+            background: linear-gradient(45deg, #25D366, #128C7E);
+            color: white;
+        }
+
+        .copy-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .sms-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ffd700);
+            color: white;
+        }
+
+        .email-btn {
+            background: linear-gradient(45deg, #ea4335, #fbbc05);
+            color: white;
+        }
+
+        .web-btn {
+            background: linear-gradient(45deg, #9c27b0, #673ab7);
+            color: white;
+        }
+
+        .share-icon {
+            font-size: 1.3rem;
+        }
+
+        .blessing-preview {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,215,0,0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .preview-title {
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .preview-content {
+            color: #ffffff;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .preview-footer {
+            color: #ffd700;
+            font-size: 0.9rem;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .copy-success {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            z-index: 2000;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            animation: fadeInOut 2s ease-in-out;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            20%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .blessing {
+            text-align: center;
+            margin-top: 30px;
+            color: #ffd700;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            padding: 0 20px;
+        }
+
+        /* 手機專用響應式設計 */
+        @media (max-width: 480px) {
+            .title {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 0.9rem;
+            }
+            
+            .draw-button {
+                padding: 18px 40px;
+                font-size: 1.3rem;
+                width: 95%;
+            }
+            
+            .animation-text {
+                font-size: 1.2rem;
+            }
+            
+            .animation-subtitle {
+                font-size: 0.9rem;
+            }
+            
+            .welcome-message {
+                font-size: 1.2rem;
+                padding: 15px;
+            }
+            
+            .share-btn {
+                padding: 14px 16px;
+                font-size: 0.9rem;
+                min-height: 50px;
+            }
+            
+            .paper-fortune-level {
+                font-size: 1.4rem;
+            }
+            
+            .paper-fortune-title {
+                font-size: 1.1rem;
+            }
+            
+            .paper-fortune-content {
+                font-size: 1rem;
+            }
+        }
+        
+        /* 超小螢幕優化 */
+        @media (max-width: 360px) {
+            .title {
+                font-size: 1.6rem;
+            }
+            
+            .draw-button {
+                font-size: 1.2rem;
+                padding: 16px 35px;
+            }
+            
+            .share-buttons {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .share-btn {
+                width: 100%;
+            }
+            
+            .animation-container {
+                padding: 20px 15px;
+                width: 8cm;
+                height: 8cm;
+            }
+        }
+        
+        /* 橫向模式優化 */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .header {
+                margin: 15px 0 10px 0;
+            }
+            
+            .title {
+                font-size: 1.6rem;
+            }
+            
+            .animation-container {
+                width: 8cm;
+                height: 8cm;
+                padding: 20px 15px;
+            }
+            
+            .fortune-box {
+                min-height: 120px;
+                padding: 20px 15px;
+            }
+            
+            .draw-button {
+                padding: 15px 40px;
+                margin: 15px 0;
+            }
+        }
+
+        /* 觸控回饋效果 */
+        .draw-button:active,
+        .share-btn:active,
+        .close-popup:active,
+        .reset-button:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <!-- 星空背景 -->
+    <div class="stars" id="stars"></div>
+    
+    <!-- 月亮 -->
+    <div class="moon"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🏮 豐展吉祥籤 🏮</h1>
+            <p class="subtitle">月圓人團圓，祈福求吉祥</p>
+        </div>
+
+        <button class="draw-button" id="drawButton" onclick="drawFortune()">
+            🎋 抽取吉祥籤 🎋
+        </button>
+
+        <!-- 動畫容器 - 手機優化版 -->
+        <div class=""header">
+
+         <!-- 抽籤筒.gif -->
+        <div class="animation-container " id="animationContainer">            
+               <img src="抽籤筒上下晃動-2.gif" /></p>
+                <p class="animation-subtitle"></p>
+                <p class="welcome-message">
+                    🌙 誠心祈願，點擊按鈕抽取您的中秋吉祥籤 🌙
+             </p>
+            </div>
+        </div>      
+        <button class="reset-button" id="resetButton" onclick="resetFortune()" style="display: none;">
+            🔄 重新抽籤
+        </button>
+
+        <div class="share-section" id="shareSection" style="display: none;">
+            <h3 class="share-title">📱 傳遞祝福 📱</h3>
+            <p class="share-subtitle">將您的吉祥籤分享給親朋好友</p>
+            
+            <div class="share-buttons">
+                <button class="share-btn line-btn" onclick="shareToLine()">
+                    <span class="share-icon">💬</span>
+                    LINE分享
+                </button>
+                
+                <button class="share-btn whatsapp-btn" onclick="shareToWhatsApp()">
+                    <span class="share-icon">📱</span>
+                    WhatsApp
+                </button>
+                
+                <button class="share-btn copy-btn" onclick="copyToClipboard()">
+                    <span class="share-icon">📋</span>
+                    複製祝福
+                </button>
+                
+                <button class="share-btn sms-btn" onclick="shareViaSMS()">
+                    <span class="share-icon">💌</span>
+                    簡訊分享
+                </button>
+                
+                <button class="share-btn email-btn" onclick="shareViaEmail()">
+                    <span class="share-icon">📧</span>
+                    Email分享
+                </button>
+                
+                <button class="share-btn web-btn" onclick="shareViaWeb()">
+                    <span class="share-icon">🌐</span>
+                    網頁分享
+                </button>
+            </div>
+            
+            <div class="blessing-preview" id="blessingPreview">
+                <p class="preview-title">🏮 中秋吉祥籤祝福 🏮</p>
+                <div class="preview-content" id="previewContent"></div>
+                <p class="preview-footer">🎑 豐展生物科技股份有限公司祝您中秋佳節快樂！</p>
+            </div>
+        </div>
+
+        <div class="blessing">
+            <p>🎑 豐展生物科技股份有限公司 🎑</p>
+            <p>總經理 郭孟富 暨全體同仁</p>
+            <p>祝您中秋佳節，闔家團圓，萬事如意</p>
+        </div>
+    </div>
+
+    <!-- 籤詩彈出視窗 -->
+    <div class="fortune-popup" id="fortunePopup">
+        <div class="fortune-paper">
+            <div class="paper-fortune-level" id="paperFortuneLevel"></div>
+            <div class="paper-fortune-title" id="paperFortuneTitle"></div>
+            <div class="paper-fortune-content" id="paperFortuneContent"></div>
+            <button class="close-popup" onclick="closePopup()">收起籤詩</button>
+            <button class="close-popup" onclick="showShareSection()" style="background: linear-gradient(45deg, #4ecdc4, #44a08d);">
+                分享祝福
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 籤文數據
+        const fortunes = [
+            {
+                level: "上上籤",
+                title: "萬戶齊開 富貴盈門",
+                content: "圓月光華照福人，事業亨通金滿盆。"
+            },
+            {
+                level: "上籤",
+                title: "靈感如泉湧 企劃必中",
+                content: "桂香引路遇知己，妙筆生花眾人追。"
+            },
+            {
+                level: "中上籤",
+                title: "系統無Bug 順利上線",
+                content: "程式碼順利編譯，無風無雨入港灣。"
+            },
+            {
+                level: "中籤",
+                title: "訂單入袋 月月豐收",
+                content: "玉兔搗藥人平安，小康富裕樂團圓。"
+            },
+            {
+                level: "中籤",
+                title: "團隊凝聚 合作無間",
+                content: "千里共嬋娟，人情月下濃。"
+            },
+            {
+                level: "中籤",
+                title: "平安喜樂 順心如意",
+                content: "中秋月圓人團圓，萬事如意喜洋洋。"
+            },
+        ];
+
+        // 創建星空
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const numberOfStars = 30; // 手機版減少星星數量以提升性能
+
+            for (let i = 0; i < numberOfStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // 抽籤狀態變數
+        let isDrawing = false;
+        let currentFortune = null;
+
+        // 抽籤功能 - 手機優化版
+        function drawFortune() {
+            if (isDrawing) return;
+            
+            isDrawing = true;
+            const drawButton = document.getElementById('drawButton');
+            const resetButton = document.getElementById('resetButton');
+            const animationContainer = document.getElementById('animationContainer');
+
+            // 觸覺回饋 (如果支援)
+            if (navigator.vibrate) {
+                navigator.vibrate(100);
+            }
+
+            // 按鈕變為抽籤中狀態
+            drawButton.textContent = '🎋 抽籤中... 🎋';
+            drawButton.style.pointerEvents = 'none';
+            drawButton.style.animation = 'pulse 1s infinite';
+
+            // 動畫容器顯示抽籤中狀態
+            animationContainer.innerHTML = `
+                <div class="drawing-status">🎋 正在為您抽取吉祥籤... 🎋</div>
+            `;
+
+            // 2秒後顯示結果
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * fortunes.length);
+                const selectedFortune = fortunes[randomIndex];
+                
+                // 成功觸覺回饋
+                if (navigator.vibrate) {
+                    navigator.vibrate([100, 50, 100]);
+                }
+                
+                // 顯示籤詩彈出視窗
+                showFortunePopup(selectedFortune);
+                
+                // 隱藏按鈕，顯示重新抽籤按鈕
+                drawButton.style.display = 'none';
+                resetButton.style.display = 'inline-block';
+                
+                // 恢復動畫容器
+                animationContainer.innerHTML = `
+                    <div class="animation-placeholder">
+                        <p class="animation-text">🎊 恭喜您抽到 ${selectedFortune.level} 🎊</p>
+                        <p class="animation-subtitle">【${selectedFortune.title}】</p>
+                    </div>
+                `;
+                
+                isDrawing = false;
+            }, 2000);
+        }
+
+        // 顯示籤詩彈出視窗
+        function showFortunePopup(fortune) {
+            currentFortune = fortune;
+            const popup = document.getElementById('fortunePopup');
+            const level = document.getElementById('paperFortuneLevel');
+            const title = document.getElementById('paperFortuneTitle');
+            const content = document.getElementById('paperFortuneContent');
+
+            // 設定籤詩內容
+            level.textContent = fortune.level;
+            level.className = `paper-fortune-level level-${fortune.level}`;
+            title.textContent = `【${fortune.title}】`;
+            content.textContent = fortune.content;
+
+            // 顯示彈出視窗
+            popup.classList.add('show');
+        }
+
+        // 關閉彈出視窗
+        function closePopup() {
+            const popup = document.getElementById('fortunePopup');
+            popup.classList.remove('show');
+        }
+
+        // 重置功能
+        function resetFortune() {
+            const drawButton = document.getElementById('drawButton');
+            const resetButton = document.getElementById('resetButton');
+            const popup = document.getElementById('fortunePopup');
+            const shareSection = document.getElementById('shareSection');
+            const animationContainer = document.getElementById('animationContainer');
+
+            // 關閉彈出視窗和分享區域
+            popup.classList.remove('show');
+            shareSection.style.display = 'none';
+            isDrawing = false;
+            
+            // 恢復按鈕
+            drawButton.textContent = '🎋 抽取吉祥籤 🎋';
+            drawButton.style.pointerEvents = 'auto';
+            drawButton.style.animation = 'none';
+            drawButton.style.display = 'inline-block';
+            
+            // 恢復動畫容器
+            animationContainer.innerHTML = `
+                <!-- 抽籤筒.gif -->
+                           
+               <img src="抽籤筒上下晃動-2.gif" /></p>
+               
+                <p class="welcome-message">
+                    🌙 誠心祈願，點擊按鈕抽取您的中秋吉祥籤 🌙
+               
+                               `;
+            
+            resetButton.style.display = 'none';
+        }
+
+        // 顯示分享區域
+        function showShareSection() {
+            const popup = document.getElementById('fortunePopup');
+            const shareSection = document.getElementById('shareSection');
+            const previewContent = document.getElementById('previewContent');
+            
+            // 關閉彈出視窗
+            popup.classList.remove('show');
+            
+            // 設定預覽內容
+            if (currentFortune) {
+                previewContent.innerHTML = `
+                    <strong>${currentFortune.level}</strong><br>
+                    【${currentFortune.title}】<br>
+                    ${currentFortune.content}
+                `;
+            }
+            
+            // 顯示分享區域
+            shareSection.style.display = 'block';
+            shareSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 生成分享文字
+        function generateShareText() {
+            if (!currentFortune) return '';
+            
+            return `🏮 中秋吉祥籤祝福 🏮
+
+${currentFortune.level}
+【${currentFortune.title}】
+${currentFortune.content}
+
+🎑 豐展生物科技股份有限公司祝您中秋佳節快樂！
+月圓人團圓，萬事如意！🌙`;
+        }
+
+        // 生成完整分享文字（包含連結）
+        function generateFullShareText() {
+            const baseText = generateShareText();
+            const currentUrl = window.location.href;
+            return `${baseText}
+
+🔗 立即體驗：${currentUrl}`;
+        }
+
+        // LINE分享 - 修復版本
+        function shareToLine() {
+            const shareText = generateFullShareText();
+            
+            // 觸覺回饋
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+            
+            // 檢測設備類型
+            const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            
+            if (isMobile) {
+                // 手機版：優先嘗試 LINE App
+                try {
+                    window.location.href = `line://msg/text/${encodeURIComponent(shareText)}`;
+                } catch (e) {
+                    // 如果 LINE App 無法開啟，使用網頁版
+                    setTimeout(() => {
+                        const lineWebUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(generateShareText())}`;
+                        window.open(lineWebUrl, '_blank');
+                    }, 1000);
+                }
+            } else {
+                // 桌面版：直接使用網頁版
+                const lineWebUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(generateShareText())}`;
+                window.open(lineWebUrl, '_blank');
+            }
+            
+            showCopySuccess('LINE 分享已開啟！');
+        }
+
+        // WhatsApp分享 - 修復版本
+        function shareToWhatsApp() {
+            const shareText = generateFullShareText();
+            
+            // 觸覺回饋
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+            
+            // 檢測設備類型
+            const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            
+            if (isMobile) {
+                // 手機版：優先嘗試 WhatsApp App
+                try {
+                    window.location.href = `whatsapp://send?text=${encodeURIComponent(shareText)}`;
+                } catch (e) {
+                    // 如果 WhatsApp App 無法開啟，使用網頁版
+                    setTimeout(() => {
+                        const whatsappWebUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+                        window.open(whatsappWebUrl, '_blank');
+                    }, 1000);
+                }
+            } else {
+                // 桌面版：使用 WhatsApp Web
+                const whatsappWebUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+                window.open(whatsappWebUrl, '_blank');
+            }
+            
+            showCopySuccess('WhatsApp 分享已開啟！');
+        }
+
+        // 複製到剪貼簿 - 手機優化
+        function copyToClipboard() {
+            const text = generateFullShareText();
+            
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showCopySuccess('✅ 祝福已複製到剪貼簿！');
+                    // 觸覺回饋
+                    if (navigator.vibrate) {
+                        navigator.vibrate(50);
+                    }
+                }).catch(() => {
+                    fallbackCopyTextToClipboard(text);
+                });
+            } else {
+                fallbackCopyTextToClipboard(text);
+            }
+        }
+
+        // 備用複製方法 - 手機優化
+        function fallbackCopyTextToClipboard(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.position = "fixed";
+            textArea.style.opacity = "0";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            textArea.setSelectionRange(0, 99999); // 手機版需要
+            
+            try {
+                document.execCommand('copy');
+                showCopySuccess('✅ 祝福已複製到剪貼簿！');
+                // 觸覺回饋
+                if (navigator.vibrate) {
+                    navigator.vibrate(50);
+                }
+            } catch (err) {
+                // 手機版友善提示
+                alert('請長按選取文字後複製：\n\n' + text);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        // 簡訊分享 - 修復版本
+        function shareViaSMS() {
+            const shareText = generateFullShareText();
+            
+            // 觸覺回饋
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+            
+            try {
+                // 使用 SMS 協議
+                window.location.href = `sms:?body=${encodeURIComponent(shareText)}`;
+                showCopySuccess('簡訊分享已開啟！');
+            } catch (err) {
+                // 備用方案：複製到剪貼簿
+                copyToClipboard();
+                alert('已將祝福複製到剪貼簿，請貼到簡訊中發送！');
+            }
+        }
+
+        // Email分享 - 新增功能
+        function shareViaEmail() {
+            const shareText = generateFullShareText();
+            const subject = '🏮 中秋吉祥籤祝福 🌙';
+            
+            // 觸覺回饋
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+            
+            try {
+                // 使用 mailto 協議
+                const mailtoUrl = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(shareText)}`;
+                window.location.href = mailtoUrl;
+                showCopySuccess('Email 分享已開啟！');
+            } catch (err) {
+                // 備用方案：複製到剪貼簿
+                copyToClipboard();
+                alert('已將祝福複製到剪貼簿，請貼到郵件中發送！');
+            }
+        }
+
+        // 網頁分享 - 新增功能（使用原生分享 API）
+        function shareViaWeb() {
+            // 觸覺回饋
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+            
+            if (navigator.share) {
+                // 支援原生分享 API
+                const shareData = {
+                    title: '🏮 中秋吉祥籤',
+                    text: generateShareText(),
+                    url: window.location.href
+                };
+                
+                navigator.share(shareData)
+                    .then(() => {
+                        showCopySuccess('分享成功！');
+                    })
+                    .catch((err) => {
+                        console.log('分享取消或失敗:', err);
+                        // 備用方案：複製連結
+                        copyToClipboard();
+                    });
+            } else {
+                // 不支援原生分享，複製連結
+                copyToClipboard();
+                showCopySuccess('連結已複製，可貼到任何地方分享！');
+            }
+        }
+
+        // 顯示操作成功提示 - 改進版本
+        function showCopySuccess(message = '✅ 操作成功！') {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'copy-success';
+            successDiv.textContent = message;
+            document.body.appendChild(successDiv);
+            
+            setTimeout(() => {
+                if (document.body.contains(successDiv)) {
+                    document.body.removeChild(successDiv);
+                }
+            }, 2000);
+        }
+
+        // 防止雙擊縮放 (手機版)
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function (event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            createStars();
+            // 初始化歡迎文字顯示
+            const welcomeText = document.getElementById('welcomeText');
+            if (welcomeText) {
+                welcomeText.style.opacity = '1';
+                welcomeText.style.transform = 'translateY(0)';
+            }
+            
+            // 檢查是否支援原生分享
+            if (navigator.share) {
+                console.log('✅ 支援原生分享功能');
+            } else {
+                console.log('❌ 不支援原生分享功能，將使用備用方案');
+            }
+        });
+
+        // 頁面可見性變化時暫停/恢復動畫 (省電)
+        document.addEventListener('visibilitychange', function() {
+            const stars = document.querySelectorAll('.star');
+            if (document.hidden) {
+                stars.forEach(star => {
+                    star.style.animationPlayState = 'paused';
+                });
+            } else {
+                stars.forEach(star => {
+                    star.style.animationPlayState = 'running';
+                });
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97fd0777d031f1ec',t:'MTc1Nzk5MDc0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
